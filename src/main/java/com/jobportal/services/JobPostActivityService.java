@@ -6,21 +6,32 @@ import java.util.List;
 import java.util.Objects;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.jobportal.entity.IRecruiterJobs;
 import com.jobportal.entity.JobCompany;
 import com.jobportal.entity.JobLocation;
 import com.jobportal.entity.JobPostActivity;
+import com.jobportal.entity.JobSeekerApply;
+import com.jobportal.entity.JobSeekerSave;
 import com.jobportal.entity.RecruiterJobsDto;
 import com.jobportal.repository.JobPostActivityRepository;
+import com.jobportal.repository.JobSeekerApplyRepository;
+import com.jobportal.repository.JobSeekerSaveRepository;
 
 @Service
 public class JobPostActivityService {
 
     private final JobPostActivityRepository jobPostActivityRepository;
+    private final JobSeekerApplyRepository jobSeekerApplyRepository;
+    private final JobSeekerSaveRepository jobSeekerSaveRepository;
 
-    public JobPostActivityService(JobPostActivityRepository jobPostActivityRepository) {
+    public JobPostActivityService(JobPostActivityRepository jobPostActivityRepository,
+                                  JobSeekerApplyRepository jobSeekerApplyRepository,
+                                  JobSeekerSaveRepository jobSeekerSaveRepository) {
         this.jobPostActivityRepository = jobPostActivityRepository;
+        this.jobSeekerApplyRepository = jobSeekerApplyRepository;
+        this.jobSeekerSaveRepository = jobSeekerSaveRepository;
     }
 
     public JobPostActivity addNew(JobPostActivity jobPostActivity) {
@@ -54,5 +65,26 @@ public class JobPostActivityService {
     public List<JobPostActivity> search(String job, String location, List<String> type, List<String> remote, LocalDate searchDate) {
         return Objects.isNull(searchDate) ? jobPostActivityRepository.searchWithoutDate(job, location, remote,type) :
                 jobPostActivityRepository.search(job, location, remote, type, searchDate);
+    }
+
+    @Transactional
+    public void deleteJob(int id) {
+        JobPostActivity jobPost = jobPostActivityRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Job not found"));
+        
+        // Delete all applications for this job
+        List<JobSeekerApply> applications = jobSeekerApplyRepository.findByJob(jobPost);
+        if (!applications.isEmpty()) {
+            jobSeekerApplyRepository.deleteAll(applications);
+        }
+        
+        // Delete all saved jobs for this job
+        List<JobSeekerSave> savedJobs = jobSeekerSaveRepository.findByJob(jobPost);
+        if (!savedJobs.isEmpty()) {
+            jobSeekerSaveRepository.deleteAll(savedJobs);
+        }
+        
+        // Finally delete the job post
+        jobPostActivityRepository.deleteById(id);
     }
 }

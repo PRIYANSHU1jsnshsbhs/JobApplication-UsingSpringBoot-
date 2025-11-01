@@ -87,6 +87,7 @@
                                                 class="form-control"
                                                 th:field="*{userTypeId}"
                                         >
+                                            <option value="" disabled selected>Select User Type</option>
                                             <th:block th:each="userType :${getAllTypes}">
                                                 <option
                                                         th:text="${userType.userTypeName}"

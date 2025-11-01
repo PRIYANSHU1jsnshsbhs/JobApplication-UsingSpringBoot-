@@ -272,4 +272,10 @@ public class JobPostActivityController {
         model.addAttribute("user", usersService.getCurrentUserProfile());
         return "add-jobs";
     }
+
+    @PostMapping("dashboard/deleteJob/{id}")
+    public String deleteJob(@PathVariable("id") int id) {
+        jobPostActivityService.deleteJob(id);
+        return "redirect:/dashboard/";
+    }
 }

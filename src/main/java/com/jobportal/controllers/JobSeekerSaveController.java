@@ -45,12 +45,14 @@ public class JobSeekerSaveController {
             Optional<JobSeekerProfile> seekerProfile = jobSeekerProfileService.getOne(user.getUserId());
             JobPostActivity jobPostActivity = jobPostActivityService.getOne(id);
             if (seekerProfile.isPresent() && jobPostActivity != null) {
-                jobSeekerSave.setJob(jobPostActivity);
-                jobSeekerSave.setUserId(seekerProfile.get());
+                // Create a new JobSeekerSave instance to avoid detached entity issues
+                JobSeekerSave newJobSeekerSave = new JobSeekerSave();
+                newJobSeekerSave.setJob(jobPostActivity);
+                newJobSeekerSave.setUserId(seekerProfile.get());
+                jobSeekerSaveService.addNew(newJobSeekerSave);
             } else {
                 throw new RuntimeException("User not found");
             }
-            jobSeekerSaveService.addNew(jobSeekerSave);
         }
         return "redirect:/dashboard/";
     }

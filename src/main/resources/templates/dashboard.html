@@ -75,17 +75,28 @@
         <img
                 class="rounded-circle me-3"
                 height="50px"
-                width="50x"
-                th:if="${user.photosImagePath!=null}"
-                th:src="@{${user?.photosImagePath}}"
+                width="50px"
+                th:if="${user != null && user.photosImagePath != null}"
+                th:src="@{'/' + ${user.photosImagePath}}"
+                alt="Profile Photo"
+                onerror="console.error('Image failed to load:', this.src); this.style.display='none'; this.nextElementSibling.style.display='flex';"
         />
+        
+        <div
+                th:if="${user == null || user.photosImagePath == null}"
+                class="rounded-circle me-3 bg-secondary d-flex align-items-center justify-content-center"
+                style="height: 50px; width: 50px; color: white; font-weight: bold; font-size: 20px; display: none;"
+        >
+            <span th:if="${user != null && user.firstName != null}" th:text="${#strings.substring(user.firstName, 0, 1).toUpperCase()}"></span>
+            <span th:if="${user == null || user.firstName == null}">U</span>
+        </div>
 
-        <label th:if="${user.firstName != null && user.lastName != null}"
+        <label th:if="${user != null && user.firstName != null && user.lastName != null}"
                th:text="${user.firstName+' '+user.lastName}"
                class="nav-item nav-link px-2 me-3">
         </label>
 
-        <label th:unless="${user.firstName != null && user.lastName != null}" th:text="${username}"
+        <label th:if="${user == null || user.firstName == null || user.lastName == null}" th:text="${username}"
                class="nav-item nav-link px-2 me-3"></label>
 
         <button class="myBtn-light me-5" onclick="window.location.href='/logout'">Logout</button>
@@ -210,7 +221,7 @@
 					<a th:href="@{/job-details-apply/{id}(id=${jobPost.jobPostId})}"
 						style="text-decoration: none; color: black">
 						<div
-							onclick="window.location=/job-details-apply/{id}(id=${jobPost.jobPostId})"
+							th:onclick="'window.location=\'/job-details-apply/' + ${jobPost.jobPostId} + '\''"
 							class="job-row">
 							<div class="row">
 								<div class="col-md-4">
